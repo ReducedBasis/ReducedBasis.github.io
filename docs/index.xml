@@ -1,4 +1,71 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Introduction to RBM | RBM Docs</title><link>https://example.com/docs/</link><atom:link href="https://example.com/docs/index.xml" rel="self" type="application/rss+xml"/><description>Introduction to RBM</description><generator>Hugo Blox Builder (https://hugoblox.com)</generator><language>en-us</language><image><url>https://example.com/media/icon_hu8177510199143947247.png</url><title>Introduction to RBM</title><link>https://example.com/docs/</link></image><item><title>POD-Galerkin</title><link>https://example.com/docs/pod/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://example.com/docs/pod/</guid><description>&lt;p>The Galerkin-Proper Orthogonal Decomposition (Galerkin-POD) is one of the most popular model reduction techniques for nonlinear partial differential equations. It is based on a Galerkin-type approximation, where the POD basis functions contain information from a solution of the dynamical system at pre-specified instances, so-called snapshots.&lt;/p>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Introduction to RBM | RBM Docs</title><link>https://reducedbasis.github.io/docs/</link><atom:link href="https://reducedbasis.github.io/docs/index.xml" rel="self" type="application/rss+xml"/><description>Introduction to RBM</description><generator>Hugo Blox Builder (https://hugoblox.com)</generator><language>en-us</language><image><url>https://reducedbasis.github.io/media/icon_hu8177510199143947247.png</url><title>Introduction to RBM</title><link>https://reducedbasis.github.io/docs/</link></image><item><title>POD-DL-ROM</title><link>https://reducedbasis.github.io/docs/poddlrom/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://reducedbasis.github.io/docs/poddlrom/</guid><description>&lt;p>The POD-DL-ROM is a technique that combines a classical Reduced Basis Method (RBM) with a Deep Learning-based Reduced Order Model (DL-ROM).
+The goal is to overcome different limitations shared by classical RBMs, mainly mitigating the Kolmogorov barrier to reducibility, i.e. deal with situations where the dimension of the reduced linear space is too large.&lt;/p>
+&lt;p>DL-ROMs techniques learn in a non-intrusive way both the nonlinear trial manifold and the nonlinear dynamics as a function of the time coordinate and the parameters. It relies on deep neural networks.&lt;/p>
+&lt;p>The first step of the POD-DL-ROM consists in applying a Proper Orthogonal Decomposition (POD) to further reduce the costs of the offline stage of the algorithm, compared to DL-ROMs.
+This prior dimensionality reduction through a randomized singular value decomposition (rSVD) avoids to feed training data of large dimension $\mathcal{N}_h$ (even if the number of modes $N$ required for the POD is big, we assume here that $N &lt;&lt; \mathcal{N}_h$ where $\mathcal{N}_h$ denotes the number of degrees of freedom. Indeed, although extremely efficient at testing time, when evaluating the PDE solution for any new testing-parameter instance, DL-ROMs require an expensive training stage, because of the extremely large number of network parameters (weights/biases) to be estimated. When $N$ is large (i.e. when the dimension of the linear trial subspace becomes very large), this ROM technique shows efficient computational performances during both offline and online stages, compared to classical projection-based ROMs.&lt;/p>
+&lt;p>To sum up this ROM technique, a two-step dimensionality reduction is performed: first, a POD (realized through rSVD) is applied on a set of High-Fidelity (HF) snapshots, then a DL-ROM is built to approximate the map between the parameters and the POD coordinates.&lt;/p>
+&lt;h3 id="offline">Offline&lt;/h3>
+&lt;ul>
+&lt;li>A POD procedure (randomSVD)&lt;/li>
+&lt;li>A Deep Learning-based Reduced Order Model through an encoder, a Deep Feedforward Neural Network (DFNN) and a decoder.&lt;/li>
+&lt;/ul>
+&lt;h3 id="online">Online&lt;/h3>
+&lt;p>An approximation is found with the DFNN and the decoder.&lt;/p>
+&lt;h2 id="codes">Codes:&lt;/h2>
+&lt;p>
+&lt;/p>
+&lt;p>
+&lt;/p>
+&lt;h2 id="details">Details:&lt;/h2>
+&lt;ul>
+&lt;li>
+&lt;h4 id="a-model-problem">A model problem&lt;/h4>
+&lt;/li>
+&lt;/ul>
+$$
+\begin{align}
+&amp;\partial_t u - \nabla \cdot(\mu_1 \nabla u) + b(t;\mu)\cdot \nabla u + c u =f(\mu_3,\mu_4), \textrm{ in } \Omega \times (0,T),\\
+&amp; \mu_1 \nabla u \cdot n=0, \textrm{ on } \partial \Omega \times (0,T),\\
+&amp; u(0)=0, \textrm{ in } \Omega,\\
+\end{align}
+$$&lt;p>
+Here, $\mu=(\mu_1,\mu_2,\mu_3,\mu_4)$ is our parameter of interest.
+We employ P1 elements with a backward time scheme of order 2.&lt;/p>
+&lt;p>The parameter set is given by $\mathcal{G}=[0.002, 0.005] \times [30, 70] \times [0.4, 0.6]^2$.&lt;/p>
+&lt;ul>
+&lt;li>
+&lt;h4 id="pod-dl-rom">POD-DL-ROM&lt;/h4>
+&lt;/li>
+&lt;/ul>
+&lt;h5 id="offline-stage">OFFLINE STAGE&lt;/h5>
+&lt;p>After the data compression with a rSVD, the training strategy consists in:&lt;/p>
+&lt;ul>
+&lt;li>1/ encoding the compressed solution with a CAE that goes from $\mathbb{R}^N \to \mathbb{R}^n$ with the dimension of the latent space $n$ as close as possible to the number of parameters ($n &lt;&lt; N$),&lt;/li>
+&lt;li>2/ approximate the latent space with a DFNN,&lt;/li>
+&lt;li>3/ decoding this approximation to find the original solution.&lt;/li>
+&lt;/ul>
+&lt;p>Many algorithm parameters can be adapted to enhance the accuracy or to reduce the offline part runtimes (Number of training parameters, maximum iterations, learning rate, number of minibatches, latent space dimension, number of convolution filters &amp;hellip;)&lt;/p>
+&lt;p>See more details on the basic concepts of deep learning in Appendix A of &amp;ldquo;A Comprehensive Deep Learning-Based Approach to Reduced Order Modeling of Nonlinear Time-Dependent Parametrized PDEs&amp;rdquo;.&lt;/p>
+&lt;p>A pretraining stage consisting in initializing the network parameters can be added with a simplified model to reduce the number of required iterations.&lt;/p>
+&lt;ul>
+&lt;li>
+&lt;h4 id="online-algorithm">Online algorithm&lt;/h4>
+&lt;/li>
+&lt;/ul>
+&lt;p>An approximation is found with the DFNN and the decoder.
+The key ingredient here is the DFNN that avoids the use of the encoder during the online time, part that is costly in time.&lt;/p>
+&lt;p>Furthermore, the POD compression reduce the offline costs compared to DL-ROMs: Indeed, the compressed snapshots (of dimension the number of modes $N$) are considered as the action of the first layer of the CAE instead of the true snapshots (the dimension is the number of degrees of freedom $>>N$).&lt;/p>
+&lt;h2 id="references">References&lt;/h2>
+&lt;ul>
+&lt;li>
+&lt;p>
+&lt;/p>
+&lt;/li>
+&lt;li>
+&lt;p>
+&lt;/p>
+&lt;/li>
+&lt;/ul></description></item><item><title>POD-Galerkin</title><link>https://reducedbasis.github.io/docs/pod/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://reducedbasis.github.io/docs/pod/</guid><description>&lt;p>The Galerkin-Proper Orthogonal Decomposition (Galerkin-POD) is one of the most popular model reduction techniques for nonlinear partial differential equations. It is based on a Galerkin-type approximation, where the POD basis functions contain information from a solution of the dynamical system at pre-specified instances, so-called snapshots.&lt;/p>
 &lt;h2 id="offline">Offline&lt;/h2>
 &lt;p>A POD procedure (in other words, SVD or PCA)&lt;/p>
 &lt;h2 id="online">Online&lt;/h2>
@@ -13,12 +80,10 @@
 &lt;p>
 &lt;/p>
 &lt;h2 id="details">Details:&lt;/h2>
-&lt;ul>
-&lt;li>
-&lt;h4 id="a-model-problem">A model problem&lt;/h4>
-&lt;/li>
-&lt;/ul>
-&lt;p>We start with a model problem to illustrate the POD-Galerkin method.&lt;/p>
+&lt;details class="bulle">
+&lt;summary>A model problem&lt;/summary>
+&lt;div>
+We start with a model problem to illustrate the POD-Galerkin method.
 &lt;p>Let us introduce the stationary Navier-Stokes equation in the 2D lid driven cavity problem with non-homogeneous Dirichlet boundary conditions on the upper side, homogeneous Dirichlet (no-slip) boundary conditions on the remaining sides, where the domain $\Omega$ is the unit square.
 The 2D steady Navier-stokes equation writes:&lt;/p>
 $$
@@ -45,13 +110,12 @@ $$$$
 \end{align}
 $$$$\begin{equation*}
 a(u,v;\nu)=(u \cdot \nabla u,v)+\nu(\nabla v,\nabla u), \textrm{ and } b(u,q)=-(\nabla \cdot u, q).
-\end{equation*}$$&lt;p>
-We assume the problem is well posed and that it satisfies the so-called inf sup condition (or LBB).&lt;/p>
+\end{equation*}$$&lt;p>We assume the problem is well posed and that it satisfies the so-called inf sup condition (or LBB).&lt;/p>
 &lt;p>With FEM, there exist several types of stable elements. A classical one is the Taylor-Hood element, where basis functions of degree $k$ are used for the pressure and basis functions of degree $k+1$ are employed for the velocities. Thus, we use Taylor-Hood $\mathbb{P}_2-\mathbb{P}_1$ elements to solve the problem in the python notebook. The velocity is approximated with $\mathbb{P}_2$ FE, whereas the pressure is approximated with $\mathbb{P}_1$ FE.&lt;/p>
+&lt;p>For the nonlinearity we adopt a fixed-point iteration scheme, and after multiplying by test functions $q$ and $v$ (resp. for pressure and velocity), which in variational form reads:&lt;/p>
 $$\begin{equation}
 \nu (\nabla u^k, \nabla v) + ((u^{k-1} \cdot \nabla) u^k,v) - (p^k, \nabla \cdot v) - (q, \nabla \cdot u^k) + 10^{-10} (p^k, q) =0, \textrm{in } \Omega,
-\end{equation}$$&lt;p>
-where $u^{k-1}$ is the previous step solution, and we iterate until a threshold is reached (until $\|u^{k}-u^{k-1}\| &lt; \varepsilon $).&lt;/p>
+\end{equation}$$&lt;p>where $u^{k-1}$ is the previous step solution, and we iterate until a threshold is reached (until $\|u^{k}-u^{k-1}\| &lt; \varepsilon $).&lt;/p>
 &lt;p>With the Taylor-Hood elements, we obtain the system $\mathbf{K} \mathbf{x} =\mathbf{f}$ to solve where $\mathbf{K}= \begin{pmatrix}
 \mathbf{A} &amp; -\mathbf{B}^T\\
 -\mathbf{B} &amp; 10^{-10} \mathbf{C}
@@ -59,28 +123,54 @@ where $u^{k-1}$ is the previous step solution, and we iterate until a threshold 
 &lt;p>In order to use the POD-Galerkin method, in a general context, we need an affine decomposition with respects to the parameter $\nu$.
 From the algorithm point of view, the parameter-independent terms are computed offline, making the online computation faster. If this assumption is not fulfilled, we resort to
 .&lt;/p>
-&lt;ul>
-&lt;li>
-&lt;h4 id="proper-orthogonal-decomposition-pod-galerkin">Proper Orthogonal Decomposition (POD) Galerkin&lt;/h4>
-&lt;/li>
-&lt;/ul>
+&lt;/div>
+&lt;/details>
 &lt;p>The POD has been applied to a wide range of applications (turbulence, image processing applications, analysis of signal, in data compression, optimal control,&amp;hellip;).&lt;/p>
 &lt;p>We detail its offline part, and the online projection stage. There are several forms of POD (classical POD, Snapshots POD, spectral POD,&amp;hellip;), and here we consider the Snapshots POD algorithm for the offline part. To sum up, the algorithm is as follows:&lt;/p>
 &lt;ul>
 &lt;li>In the offline part, the RB is built with several instances (called the snapshots) of the problem, for several well chosen parameter values. This step consists, first, in forming the snapshots correlation matrix and in retrieving its eigenvalues and its eigenvectors (as in an Singular Value Decomposition). Then, the reduced basis (RB) functions are constructed by linear combinations of the first $N$ eigenvectors with the snapshots, after having sorted the eigenvalues in descending order.&lt;/li>
-&lt;li>The online part consists in solving the reduced problem which uses the RB and a Galerkin projection for a new parameter $\nu \in \mathcal{G}$. At the end of the algorithm, a reduced solution for $\nu$ is created.&lt;/li>
+&lt;li>The online part consists in solving the reduced problem which uses the RB and a Galerkin projection for a new parameter $\mu \in \mathcal{G}$. At the end of the algorithm, a reduced solution for $\mu$ is created.&lt;/li>
 &lt;/ul>
-&lt;h5 id="offline-stage">OFFLINE STAGE&lt;/h5>
-&lt;p>For one parameterized problem, the POD approximation consists in determining a basis of proper orthogonal modes which represents the best the solutions. The modes are obtained by solving an eigenvalue problem.
-To put it in a nutshell, the POD consists in extracting dominants modes from random data in order to be able to approximate a solution of the problem for a new parameter very quickly.
-Thus, we seek a function (a mode) which is highly correlated in average with the realizations $\{u(X)\}$, where $X=(x,\nu_i)_{i=1,\dots,Ntrain} \in \Omega \times \mathcal{G}$, $Ntrain$ is the number of snapshots, $x=(x_1,x_2) \in \Omega$, and $\nu$ is the varying parameter in $\mathcal{G} \subset \mathbb{R}$ (which can also be in $\mathbb{R}^n$).
-In other words, we should choose a function $\Phi$ which maximizes the averaged projection on the observations (the average is represented by $\overline{\cdot}$), suitably normalized in the sense of least squares, i.e. which maximizes the quantity $\overline{|(u,\psi)|^2}$. So we end up with the following constrained optimization problem:&lt;/p>
+&lt;p>&lt;strong>OFFLINE STAGE&lt;/strong>&lt;/p>
+&lt;p>For one parameterized problem, the POD approximation consists in determining a basis of proper orthogonal modes which represents the best the solutions. The goal is to build a reduced space $V_N \subset V$ of dimension $N$, so that the solution $u(x,\mu)$ can be very quickly approximated by its projection onto $V_N$:&lt;/p>
+$$u(x; \mu) \simeq \sum_{k=1}^N a_k(\mu) \Phi_k(x)$$&lt;p>with $(\Phi_k)_{k=1,\dots,N}$ an orthonormal basis of $V_N$, and the coefficients $a_k(\mu) = (u_h(\mu),\Phi_k)_V$.&lt;/p>
+&lt;p>Let us consider $\mu$ as a random variable and $u$ centered ($\mathbb{E}_{\mu}[u] =0$), and let $(\cdot,\cdot)=(\cdot,\cdot)_V$. &lt;br>
+POD is analogous to PCA in statistics, as it aims to identify the axes that best represent the data (see Figure 1).&lt;/p>
+&lt;div style="display: flex; flex-direction: column; align-items: center;">
+&lt;img src="https://reducedbasis.github.io/uploads/axes.png" alt="Figure 1" width="200">
+&lt;div style="text-align: center; margin-top: 0.5em;">
+Figure 1: Solution manifold and $u(\mu)$ for one $\mu \in \mathcal{G}$ highlighted by a red dot.
+&lt;/div>
+&lt;/div>
+&lt;p>More precisely, we aim to minimize the reduced-basis approximation error on average:&lt;/p>
+$$
+\boxed{\underset{\left\|\Phi_i\right\|=1}{\mathrm{min}}\ \mathbb{E} \left[\left\|u- \sum_{k=1}^N a_k(\mu) \ \Phi_k\right\|^2 \right],}
+$$&lt;p>or in an equivalent manner, we aim to maximize the variance of the coefficients (Figure 2):&lt;/p>
+$$
+\begin{equation}
+\underset{\left\|\Phi_i\right\|=1}{\mathrm{max}} \mathbb{E}[|(u,\Phi_i)|^2].
+\end{equation}
+$$&lt;p>Indeed, Koenig-Huygens formula writes $ Var(a_1)=\mathbb{E}[a_1^2] - (\mathbb{E}[a_1])^2 = \mathbb{E}[a_1^2] $.&lt;/p>
+&lt;div style="display: flex; flex-direction: column; align-items: center;">
+&lt;img src="https://reducedbasis.github.io/uploads/var.png" alt="Figure 2" width="200">
+&lt;div style="text-align: center; margin-top: 0.5em;">
+Figure 2: Variance of the coefficients
+&lt;/div>
+&lt;/div>
+&lt;p>We now detail why this maximization problem is equivalent to solving an eigenvalue problem.&lt;/p>
+&lt;p>To avoid overloading the text with notation, let us consider that $V$ is a real Hilbert space.&lt;/p>
+&lt;details class="bulle">
+&lt;summary>See here for the complex Hilbert space&lt;/summary>
+&lt;div>
+&lt;p>Let $\overline{\cdot}$ denotes the average over the observations.
+In analogy with the real setting, we end up with the following constrained optimization problem:&lt;/p>
+&lt;p>Find $\Phi$ such that&lt;/p>
 $$\begin{equation}
 \displaystyle \max_{\psi \in L^2(\Omega \times \mathcal{G})}
 \frac{\overline{|(u,\psi)|^2}}{\lVert{\psi}\rVert^2}=\frac{\overline{|(u,\Phi)|^2}}{\lVert{\Phi}\rVert^2},
-\end{equation}$$&lt;p>
-with $\lVert{\Phi}\rVert^2=1$ (To simplify the notation, $\lVert{\cdot}\rVert_{L^2(\Omega \times \mathcal{G})}$ is written $\lVert{\cdot}\rVert$).
-We can show that equation (4) is equivalent to an eigenvalue problem.&lt;/p>
+\end{equation}$$&lt;p>with $\lVert{\Phi}\rVert^2=1$ (To simplify the notation, $\lVert{\cdot}\rVert_{L^2(\Omega \times \mathcal{G})}$ is written $\lVert{\cdot}\rVert$).
+We can show that equation (1) is equivalent to an eigenvalue problem.&lt;/p>
+&lt;p>Indeed, to find the maximum, we use the Lagrangian of (1) $J[\phi]=\overline{|(u,\phi)|^2}-\lambda(\rVert{\phi}\rVert^2-1) $ and a variation $\psi$, such that:&lt;/p>
 $$\begin{equation}
 \frac{d}{d\delta}J[\phi+\delta \psi]_{|\delta=0}=0.
 \end{equation}$$$$
@@ -89,102 +179,235 @@ $$\begin{equation}
 &amp;=\frac{d}{d\delta}[\overline{(u,\phi+\delta\psi)(\phi+\delta\psi,u)}-\lambda(\phi+\delta\psi,\phi+\delta\psi)]_{|\delta=0},\nonumber \\
 &amp;=\overline{(u,\phi)(\psi,u)+(u,\psi)(\phi,u)}-\lambda((\phi,\psi)+(\phi,\psi)),\nonumber \\
 &amp;=2Re[\overline{(u,\psi)(\phi,u)}-\lambda(\phi,\psi)].
-\end{align*}$$$$\begin{align*}
+\end{align*}$$&lt;p>Thus, permuting mean operations and integrations entails:&lt;/p>
+$$\begin{align*}
 \frac{d}{d\delta}J[\phi+\delta\psi]_{|\delta=0}&amp;=2\overline{(\int_{X}u(X)\cdot\psi^*(X)\ dX) (\int_{X}\phi(X')\cdot u^*(X')\ dX')}-2\lambda\int_{X}\phi(X)\cdot\psi^*(X)dX, \nonumber\\
 &amp;=2\int_{X}[\int_{X}\overline{u(X)\cdot u^*(X')}\phi(X')dX'-\lambda\phi(X)]\cdot\psi^*(X)dX.
 \end{align*}
-$$$$\begin{equation}
+$$&lt;p>$\psi$ being an arbitrary variation, and because $u$ are not functions here but vectors, the auto-correlation function is replaced by a tensor product matrix, and we obtain from (5)&lt;/p>
+$$\begin{equation}
 \int_{X}\overline{u(X) \otimes u^*(X')}\phi(X')dX'=\lambda \phi(X).
 \end{equation}$$$$\begin{equation*}
 R(X,X')=\overline{u(X) \otimes u^*(X')}
 \end{equation*}$$&lt;p>
 is the correlation tensor in two points.
 The classical method consists in replacing the mean $\overline{(\cdot)}$ by an average over the parameter of interest. On the contrary, the snapshots POD replaces the mean as a space mean over the spatial domain $\Omega$.&lt;/p>
+&lt;p>We obtain the following eigenvalue problem:&lt;/p>
 $$\begin{equation}
 \mathcal{R}\phi=\lambda\phi.
-\end{equation}$$$$\frac{1}{Ntrain}\sum_{k=1}^{Ntrain} (u_i,u_k) \Phi_k=\lambda \Phi_i,$$&lt;p>
-where $\Phi_i=\sum_{k=1}^{Ntrain} a_k^i u_k, \ i=1,\dots,N.$&lt;/p>
+\end{equation}$$&lt;p>$\mathcal{R}$ is a positive linear compact self-adjoint operator on $L^2(\Omega \times \mathcal{G})$. Indeed,&lt;/p>
 $$\begin{align} (\mathcal{R}\Phi,\Phi)&amp;=\int_X\int_X R(X,X')\Phi(X')dX' \cdot \Phi^*(X)dX, \nonumber \\
 &amp;=\int_X\int_{X} \overline{u(X) \otimes u^*(X')}\Phi(X')dX' \cdot\Phi^*(X)dX, \nonumber \\
 &amp;=\overline{\int_{X} u(X) \cdot \Phi^*(X) dX \int_{X} u^*(X')\cdot\Phi(X')dX'}, \nonumber \\
 &amp;=\overline{\lVert{(u,\Phi)}\rVert^2} \geq 0. \nonumber \end{align}$$&lt;p>
 In the same manner, we can show that $(\mathcal{R}\Phi,\Psi)=(\Phi,\mathcal{R}\Psi)$ for all $(\Psi,\Phi)\in [L^2(\Omega \times \mathcal{G})]^2$.&lt;/p>
+&lt;p>Therefore, the spectral theory can be applied and guarantees that the maximization problem (1) has one unique solution equal to the largest eigenvalue of the problem (7).
+which can be reformulate as a Fredholm integral equation&lt;/p>
 $$\begin{equation}
 \int_{X}R(X,X')\Phi_n(X')dX'=\lambda^n \Phi_n(X),
 \end{equation}$$&lt;p>As a consequence, there exists a countable family of solutions $\{\lambda^n,\Phi_n\}$ to equation (8) which represent the eigenvalues and the POD eigenvectors of order $n=1,\dots,+\infty$.
 The $(\Phi_n)_{n=1,\dots,+\infty}$ are orthogonal (and we can normalize them), and the eigenvalues are all positives.&lt;/p>
-$$\begin{equation}
-u^N(X)=\overset{N}{\underset{n=1}{\sum}}a_n\Phi_n(X),
-\end{equation}$$$$\begin{equation}
-a_n=\int_{\Omega} u \Phi_n(x),
-\end{equation}$$$$E(\Phi_1,\dots,\Phi_N)=\sum_{i=1}^{Ntrain} \lVert u_i - u_i^N \rVert_2^2=\sum_{i=N+1}^{Ntrain} \lambda_i.$$$$\begin{equation}
-I(N)=\frac{\overset{N}{\underset{k=1}{\sum}}\lambda_k}{\overset{N_{train}}{\underset{i=1}{\sum}}\lambda_i}.
-\end{equation}
-$$&lt;ul>
-&lt;li>
-&lt;h4 id="offline-algorithm">Offline algorithm&lt;/h4>
-&lt;/li>
-&lt;/ul>
-$$\begin{equation*}
-\Phi_i=\overset{Ntrain}{\underset{k=1}{\sum}}a_i^k u_k, i=1,\dots,N
-\end{equation*}$$$$\begin{equation}
-\frac{1}{Ntrain}\overset{Ntrain}{\underset{k=1}{\sum}}(u_i,u_k)\ \Phi_k=\lambda \Phi_i, i=1,\dots,Ntrain.
-\end{equation}$$$$\begin{equation}
-\frac{1}{Ntrain} \overset{Ntrain}{\underset{k=1}{\sum}}(u_i,u_k) a_k^i=\lambda a_i^i,\quad \forall i=1, \dots, Ntrain.
-\end{equation}$$&lt;p>Let us now describe the algorithm in detail:&lt;/p>
+&lt;/div>
+&lt;/details>
+&lt;p>&lt;strong>Proof&lt;/strong> [eigenvalue problem in real Hilbert space]&lt;/p>
+&lt;p>We start with the Lagrangian of (1):&lt;/p>
+$$
+J[\Phi_i]=\mathbb{E}[|(u,\Phi_i)|^2] - \lambda(\|\Phi_i\|^2 -1).
+$$&lt;p>We consider its Gâteaux derivative at $\Phi_i$ in a direction $\Psi$:&lt;/p>
+&lt;p>$J[\Phi_i+\delta \Psi]=$ &lt;span style="color: purple;"> $\mathbb{E}[|(u , \Phi_i+\delta \Psi)|^2]$&lt;/span> &lt;span style="color: blue;"> $-\lambda(\|\Phi_i+\delta \Psi\|^2 -1)$&lt;/span>.&lt;/p>
+&lt;p>Since we want to maximise $J$, we have $\left.\frac{d}{d\delta}J[\Phi_i+\delta\Psi]\right|_{\delta=0}=0.$&lt;/p>
 &lt;ul>
 &lt;li>
-&lt;p>The first step consists in solving numerically the equations of the problem for several training parameters.
-At the end of this step, we obtain a vector of snapshots $(u_h^1,\dots,u^{Ntrain}_h)$, where $h$ corresponds to the mesh size. For several reasons, it is more convenient to work with the fluctuations. We decompose the snapshots by one average over the parameters, denoted $u_{h,m}$, and by one fluctuation part written $u_{h,f}$ and we will estimate the POD modes with the fluctuations.&lt;/p>
+&lt;p>&lt;span style="color: purple;">$(u,\Phi_i + \delta \Psi)=(u,\Phi_i)+\delta(u,\Psi)$. So, &lt;/span>&lt;br>
+&lt;span style="color: purple;">$(u,\Phi_i+\delta\Psi)^2=(u,\Phi_i)^2+2\delta(u,\Phi_i)(u,\Psi)+O(\delta^2)$&lt;/span>&lt;br>
+&lt;span style="color: purple;">and with average:&lt;br>
+$\mathbb{E}[(u,\Phi_i+\delta\Psi)^2]=\mathbb{E}[(u,\Phi_i)^2]+2\delta\mathbb{E}[(u,\Phi_i)(u,\Psi)]+O(\delta^2)$&lt;br>
+Thus,
+$\boxed{\left.\frac{d}{d\delta}\mathbb{E}[(u,\Phi_i+\delta\Psi)^2]\right|_{\delta=0}=2\mathbb{E}[(u,\Phi_i)(u,\Psi)]}$
+&lt;/span>&lt;/p>
 &lt;/li>
 &lt;li>
-&lt;p>Then, we calculate the correlation matrix $C_{i,j}=\int_{\Omega} u_{h,f}^i\cdot u_{h,f}^j$, and we solve the $Ntrain \times Ntrain$ eigenvalue problem: $C v_h^n=\lambda_n {I}_d v_h^n$, for $n=1...Ntrain$, where $v_h^n=(a_{h,1}^n,\dots,a_{h,Ntrain}^n)$.&lt;/p>
-&lt;/li>
-&lt;li>
-$$\begin{equation*}
-\Phi_h^i=\sum_{j=1}^{Ntrain}a_{h,i}^j u_{h,f}^j, \forall i=1,...,N,
-\end{equation*}$$$$ and we normalize them
-\begin{equation*}
-\Phi_h^i=\frac{\Phi_h^i}{\lVert{\Phi_h^i}\rVert} (\mathrm{which \ is \ equivalent \ to \ dividing \ by \ }\sqrt{\lambda_i}). \end{equation*}$$$$\begin{equation*}
-\Phi_h^i=\Phi_h^i-\sum_{j=1}^{i-1} (\Phi_h^i,\Phi_h^j)\Phi_h^j.\end{equation*}$$&lt;p>
-The number $N$ of functions in the POD basis is chosen, such that $N$ remains small and $I(N)=\frac{\underset{k=1}{\overset{N}{\sum}}\lambda_k}{\underset{k=1}{\overset{Ntrain}{\sum}}\lambda_k}$ is close to $1$.&lt;/p>
-&lt;/li>
-&lt;li>
-&lt;h4 id="online-algorithm-pod-galerkin-projection-on-the-reduced-model">Online algorithm (POD-Galerkin Projection on the reduced model)&lt;/h4>
+&lt;p>&lt;span style="color: blue;">$(\Phi_i+\delta\Psi,\Phi_i+\delta\Psi)=(\Phi_i,\Phi_i)+2\delta(\Phi_i,\Psi)+O(\delta^2)$,
+so
+$\boxed{\left.\frac{d}{d\delta}(\Phi_i+\delta\Psi,\Phi_i+\delta\Psi)\right|_{\delta=0}=2(\Phi_i,\Psi)}$&lt;br>&lt;/p>
 &lt;/li>
 &lt;/ul>
-&lt;p>During the last step of the offline stage, the RB $(\Phi_h^i)_{i=1,...,N} \in \mathbf{V}_h^N \subset \mathbf{V}_{div}=\{v \in \mathbf{V}_h: \ \nabla.v=0 \}$ is generated. To predict the velocity $u$ for a new parameter $\nu$, a standard method consists in using a Galerkin projection onto this RB.&lt;/p>
-&lt;p>This stage is much faster than the execution of HF codes. The assembling reduced order matrices can be computed offline, and therefore only the new problem with these matrices needs to be solved during the online phase.
-In what follows, the Galerkin-projection for the velocity field does not contain the pressure field. Indeed, in our model problem, we only use the ROM to derived an approximation on the velocity in the reduced space $ \mathbf{V}_h^N$, since here the basis functions satisfy both the boundary conditions and the divergence-free constrain of the continuity equation.&lt;/p>
-&lt;p>Having reduced bases $(\Phi_i)_{i=1,\dots,N}$ for the velocity and $(\Psi_i)_{i=1,\dots,N}$ for the pressure (but we will see that there is no need to compute this RB), we may complete the offline part by assembling the new matrices of our problem:&lt;/p>
+&lt;/span>
+&lt;span style="color: blue;">A&lt;/span>&lt;span style="color: purple;">l&lt;/span>&lt;span style="color: blue;">t&lt;/span>&lt;span style="color: purple;">o&lt;/span>&lt;span style="color: blue;">g&lt;/span>&lt;span style="color: purple;">e&lt;/span>&lt;span style="color: blue;">t&lt;/span>&lt;span style="color: purple;">h&lt;/span>&lt;span style="color: blue;">e&lt;/span>&lt;span style="color: purple;">r&lt;/span>,
+we obtain:
+$$\boxed{ \mathbb{E} [(u,\Phi_i)(u,\Psi)]- \lambda (\Phi_i,\Psi)=0}$$&lt;p>Let $C$ be such that $(C\Phi_i,\Psi)=\mathbb{E}[(u,\Phi_i)(u,\Psi)]$. Then&lt;/p>
+$$ (C \Phi_i,\Psi)= \lambda (\Phi_i,\Psi), \forall \Psi \in V_N.$$&lt;p> &lt;br>
+Since this is true for all $\Psi$, we obtain:&lt;/p>
+$$
+\begin{equation}
+\boxed{\mathbb{E}[(u,\Phi_i)u]=\lambda \Phi_i, \textrm{ i. e. }C\Phi_i = \lambda \Phi_i }.
+\end{equation}
+$$&lt;p>One can easily prove that $C$ is a positive linear compact self-adjoint operator: the problem is well-posed.&lt;/p>
+&lt;details class="bulle">
+&lt;summary>Well-posed eigenvalue problem&lt;/summary>
+&lt;div>
+&lt;p>&lt;strong>Compactness of $C$&lt;/strong>&lt;/p>
+&lt;p>Assume that \(u \in L^2(\mathcal{G};V)\).&lt;/p>
+&lt;p>The operator \(C:V\to V\) is defined by&lt;/p>
+$$C\Phi := \mathbb{E}\big[(u,\Phi)\,u\big],\qquad \Phi\in V.$$&lt;p>We first note that \(C\) is well defined and bounded. Indeed, for every \(\Phi \in V\),&lt;/p>
+\[
+\|(u,\Phi)\,u\|_V \le |(u,\Phi)|\,\|u\|_V \le \|u\|_V\,\|\Phi\|_V\,\|u\|_V = \|\Phi\|_V\,\|u\|_V^2.
+\]&lt;p>Since \(u\in L^2(\mathcal{G};V)\), we have \(\mathbb{E}\|u\|_V^2&lt;\infty\), hence&lt;/p>
+$$
+\mathbb{E}\big[\|(u,\Phi)\,u\|_V\big] \le \|\Phi\|_V\,\mathbb{E}\|u\|_V^2&lt;\infty.
+$$\[
+\|C\Phi\|_V= \left\|\mathbb{E}\big[(u,\Phi)\,u\big]\right\|_V
+\le \mathbb{E}\big[\|(u,\Phi)\,u\|_V\big]
+\le \|\Phi\|_V\,\mathbb{E}\|u\|_V^2,
+\]&lt;p>
+so \(C\) is well defined and bounded.&lt;/p>
+&lt;p>Since \(C\) is also clearly linear, it is continuous and it is positive since&lt;/p>
+\[
+(C \Phi,\Phi)= \mathbb{E}[(u,\Phi)^2] \geq 0.
+\]&lt;p>We now prove the compactness of \(C\).&lt;/p>
+&lt;p>Since \(u\in L^2(\mathcal{G};V)\), there exists a sequence \((u_m)_{m\ge 1}\) of finite range such that&lt;/p>
+\[
+u_m \to u \qquad \text{in } L^2(\mathcal{G};V).
+\]&lt;p>For each \(m\), we define the operator \(C_m:V\to V\) by&lt;/p>
+$$
+C_m\Phi := \mathbb{E}\big[(u_m,\Phi)\,u_m\big].
+$$&lt;ul>
+&lt;li>Each \(C_m\) is finite-rank.&lt;/li>
+&lt;/ul>
+&lt;p>Indeed, since \(u_m\) takes only finitely many values, there exist measurable sets
+\(A_1,\dots,A_{N_m}\) and vectors \(v_1,\dots,v_{N_m}\in V\) such that&lt;/p>
+$$
+u_m(\omega)=\sum_{j=1}^{N_m}\mathbf{1}_{A_j}(\omega)\,v_j.
+$$&lt;p>Hence $(u_m,\Phi)_V\,u_m=\sum_{j=1}^{N_m}\mathbf{1}_{A_j}(v_j,\Phi)_V\,v_j.$&lt;/p>
+&lt;p>Taking the average yields
+$C_m\Phi=\sum_{j=1}^{N_m}\mathbb{P}(A_j)\,(v_j,\Phi)_V\,v_j.$&lt;/p>
+&lt;p>Thus $C_m\Phi\in \mathrm{span}\{v_1,\dots,v_{N_m}\} \ \ \forall \Phi\in V$, so $C_m$ has finite rank, and in particular, $C_m$ is compact.&lt;/p>
+&lt;ul>
+&lt;li>To prove the compactness of $C$, it suffices to show that $C_m \to C$.&lt;br>
+Let $\Phi\in V$ with $\|\Phi\|_V\le 1$. Then&lt;/li>
+&lt;/ul>
+$$
+\begin{align*}
+(C-C_m)\Phi&amp;=\mathbb{E}\big[(u,\Phi)\,u-(u_m,\Phi)\,u_m\big],\\
+&amp;=\mathbb{E}\big[(u-u_m,\Phi)\,u\big]+\mathbb{E}\big[(u_m,\Phi)(u-u_m)\big].
+\end{align*}
+$$&lt;p>Taking norms and using the triangle inequality,&lt;/p>
+$$
+\|(C-C_m)\Phi\|_V\le\mathbb{E}\big[|(u-u_m,\Phi)|\,\|u\|_V\big]+\mathbb{E}\big[|(u_m,\Phi)|\,\|u-u_m\|_V\big].
+$$&lt;p>Since \(\|\Phi\|_V\le 1\),&lt;/p>
+$$
+\|(C-C_m)\Phi\|_V\le\mathbb{E}\big[\|u-u_m\|_V\,\|u\|_V\big]+\mathbb{E}\big[\|u_m\|_V\,\|u-u_m\|_V\big].
+$$&lt;p>Applying Cauchy&amp;ndash;Schwarz in \(L^2(\mathcal{G})\), we get&lt;/p>
+$$\mathbb{E}\big[\|u-u_m\|_V\,\|u\|_V\big]\le\|u-u_m\|_{L^2(\mathcal{G};V)}\,\|u\|_{L^2(\mathcal{G};V)},$$&lt;p>
+and
+$\mathbb{E}\big[\|u_m\|_V\,\|u-u_m\|_V\big]\le\|u_m\|_{L^2(\mathcal{G};V)}\,\|u-u_m\|_{L^2(\mathcal{G};V)}.$&lt;/p>
+&lt;p>Hence, taking the supremum over all $\Phi$ such that $\|\Phi\|_V\le 1$, we obtain&lt;/p>
+$$
+\|C-C_m\|_{\mathcal{L}(V)}\le\|u-u_m\|_{L^2(\mathcal{G};V)}\big(\|u\|_{L^2(\mathcal{G};V)}+\|u_m\|_{L^2(\mathcal{G};V)}\big).
+$$&lt;p>Since \(u_m\to u\) in \(L^2(\mathcal{G};V)\), we have&lt;/p>
+&lt;p>$\|u-u_m\|_{L^2(\mathcal{G};V)}\to 0,$ and the sequence $(\|u_m\|_{L^2(\mathcal{G};V)})_m$ is bounded. Therefore,&lt;/p>
+$$\|C-C_m\|_{\mathcal{L}(V)}\to 0.$$&lt;p>Since the limit of compact operators is compact, the operator $C$ is compact, and therefore we can apply the spectral theorem.&lt;/p>
+&lt;p>&lt;strong>Spectral theorem (Compact Self-Adjoint Operator)&lt;/strong>
+Let $V$ be a separable Hilbert space and let $C : V \to V$ be a compact, positive, self-adjoint operator. Then there exists a Hilbert basis $\{\Phi_n\}_{n \in \mathbb{N}}$ of $V$ and a sequence of real numbers $(\lambda_n)_{n \in \mathbb{N}}\geq 0$ such that, for all $n \in \mathbb{N}$,
+$C \Phi_n = \lambda_n \Phi_n$
+Moreover, $\lim_{n \to \infty} \lambda_n = 0 .$&lt;/p>
+&lt;/div>
+&lt;/details>
+&lt;p>The eigenvalue problem is well posed and has a countable family of solutions $\{\lambda_i,\Phi_i\}$.
+Solving (1) corresponds to finding the largest eigenvalue $\lambda_1$.&lt;br>
+Indeed, with the constraint $\|\Phi_i\|=1$,&lt;/p>
+$$
+\begin{align*}
+\underset{\|\Phi_i\|=1}{\mathrm{max}} \mathbb{E}[|(u,\Phi_i)|^2]&amp;= \underset{\|\Phi_i\|=1}{\mathrm{max}} (C\Phi_i,\Phi_i)\\
+&amp;=\lambda_1.
+\end{align*}
+$$&lt;p>Therefore, with the POD, we retrieve the first $N$ largest eigenvalues, and the POD energy error, to choose $N$ and to measure the accuracy of the POD, reads&lt;/p>
+$$
+\begin{equation}\boxed{\mathbb{E}[\|u-P_N u \|^2] = \sum_{k>N} \mathbb{E}[a_k^2]= \sum_{k>N} \lambda_k}.
+\end{equation}
+$$&lt;p>We conclude this paragraph by introducing $R$ the spatial continuous covariance operator, defined by $R(x,x'):= \mathbb{E}[u(x) u (x')].$
+We remark that&lt;/p>
+$$\boxed{\mathbb{E}[\underbrace{(u,\Phi)}_a u]=\lambda \Phi, \textrm{ i. e. }C\Phi = \lambda \Phi \Leftrightarrow \int_{\Omega} R(x,x') \ \Phi(x') dx'= \lambda \Phi(x).}$$&lt;p>We have described above the classical POD, where the kernel is the spatial continuous covariance operator, even though in practice the term POD most often refers to the snapshot POD, where one consider a snapshot (= parameter) correlation matrix.&lt;/p>
+&lt;p>&lt;strong>From classical POD to snapshot POD&lt;/strong>&lt;/p>
+&lt;p>We now approximate the average in the spatial covariance operator by a sum over some parameters in a training set $\mathcal{G}_{train} \subset \mathcal{G}$:&lt;/p>
+$$R(x,x')= \mathbb{E}[u(x) u (x')] \simeq \frac{1}{N_{train}} \sum_{k=1}^{N_{train}} u(x, \mu_k) u(x', \mu_k). $$&lt;p>so (2) $\Leftrightarrow \frac{1}{N_{train}}$&lt;span style="color: purple;">$\sum_{k=1}^{N_{train}}$&lt;/span> &lt;span style="color: green;">$u(x, \mu_k)$&lt;/span>$\underbrace{\int_{\Omega} u(x', \mu_k) \Phi(x') dx'}_{a_k=(u(\mu_k),\Phi)}= \lambda \Phi(x),$&lt;/p>
+&lt;p>$\textrm{ Therefore } \Phi(x)=$&lt;span style="color: purple;">$\sum_{k=1}^{N_{train}}$&lt;/span>$ \alpha_k $ &lt;span style="color: green;">$u(x, \mu_k)$&lt;/span>,&lt;/p>
+&lt;p>where, $a_k=(u(\mu_k), \Phi)=(u(\mu_k),\sum_{j=1}^{N_{train}} \alpha_j u(\mu_j))=\sum_{j=1}^{N_{train}} \alpha_j \underbrace{(u(\mu_k), u(\mu_j))}_{\mathbf{C}_{k,j}}$&lt;/p>
+&lt;p>So the problem (2) becomes&lt;/p>
+&lt;p>$ \frac1{N_{train}} $&lt;span style="color: purple;">$\sum_{k=1}^{N_{train}}$&lt;/span> &lt;span style="color: green;">$u(x, \mu_k)$&lt;/span>$\sum_{j=1}^{N_{train}} \alpha_j \mathbf{C}_{k,j} =\lambda $&lt;span style="color: purple;">$\sum_{k=1}^{N_{train}}$&lt;/span> $\alpha_k$ &lt;span style="color: green;">$u(x, \mu_k)$&lt;/span>,&lt;/p>
+&lt;p>where $\mathbf{C}$ is the snapshot correlation matrix.&lt;/p>
+&lt;p>It then gives for one $k=i$&lt;/p>
+$$\boxed{ \frac1{N_{train}} \sum_{j=1}^{N_{train}} \mathbf{C}_{i,j}\alpha_j =\lambda \alpha_i.}$$&lt;p>Thus, $\mathbf{C}\alpha= N_{train} \lambda \alpha=\lambda' \alpha$: the eigenvalues of the spatial covariance operator or the snapshot correlation matrix are the same (up to a factor $N_{train}$).&lt;/p>
+&lt;p>So, in the snapshot POD, we solve&lt;/p>
+$$
+\begin{equation}
+\mathbf{C}\alpha= \lambda' \alpha
+\end{equation}
+$$&lt;p>When $N_{\mathrm{train}}$ is much smaller than the dimension of the discrete space, the resulting computational savings are substantial compared to the classical POD.&lt;/p>
+&lt;p>&lt;strong>Snapshot POD algorithm&lt;/strong>&lt;/p>
+&lt;p>We impose $(\alpha_n)$ orthonormal.&lt;/p>
+&lt;p>Let $S=[u_1,\dots,u_{N_{train}}] \in \mathbb{R}^{\mathcal{N} \times N_{train}}.$&lt;/p>
+&lt;p>Then $\Phi=S \alpha$, and $\|\Phi\|_{L^2(\Omega)}^2=(S\alpha,S\alpha)_{L^2(\Omega)}=\alpha^T \underbrace{S^T S}_{\mathbf{C}} \alpha$&lt;/p>
+&lt;p>But $(3)$ implies that $ \|\Phi\|_{L^2(\Omega)}^2=\lambda' \alpha^T \alpha=\lambda'$&lt;/p>
+&lt;p>Hence to normalize the basis functions we write
+$ \tilde{\Phi}(x)=\frac1{\sqrt{\lambda'}} \sum_{k=1}^{N_{train}} \alpha_k u(x,\mu_k).$&lt;/p>
+&lt;p>In what follows, we keep the same notations and replace $\tilde{\Phi}$ by $\Phi$ and $\lambda'$ by $\lambda$.&lt;/p>
+&lt;h4 id="span-stylecolor-purplepod-algorithmspan">&lt;span style="color: purple;">POD algorithm&lt;/span>&lt;/h4>
+&lt;ol>
+&lt;li>Collect snapshots \(u(\cdot,\mu_i)\), for \(i=1,\dots,N_{\text{train}}\)&lt;/li>
+&lt;li>Assemble the snapshot matrix \(S\)&lt;/li>
+&lt;li>Compute the correlation matrix&lt;br>
+$C = S^T S \quad \text{or} \quad C = S^T M_V S$
+where $M_V$ is the matrix associated to the scalar product on $V$.&lt;/li>
+&lt;li>Solve the eigenvalue problem $ C \alpha_i = \lambda_i \alpha_i, \qquad i=1,\dots,N_{\text{train}}$&lt;/li>
+&lt;li>Sort the eigenvalues&lt;/li>
+&lt;li>Retain the first $N$ eigenvalues/eigenvectors&lt;/li>
+&lt;li>Build the POD modes $ \Phi_i = \frac{1}{\sqrt{\lambda_i}} S \alpha_i, \qquad i=1,\dots,N$&lt;/li>
+&lt;/ol>
+&lt;h4 id="how-to-choose-n">How to choose \(N\)?&lt;/h4>
+$$
+\mathrm{RIC}(N)=1 - \frac{\sum_{k=1}^{N} \lambda_k}{\sum_{k=1}^{N_{\text{train}}} \lambda_k},$$&lt;p>and we choose $N$ such that \(\mathrm{RIC}(N)\) is close to $0$ (RIC$(N) \simeq \varepsilon$ for a prescribed tolerance).&lt;/p>
+&lt;p>For the eigenvalues that are too small, we can use a further step which consists in a Gram-Schmidt procedure to ensure the basis orthonormality:&lt;/p>
+$$\begin{equation*}
+\Phi_i=\Phi_i-\sum_{j=1}^{i-1} (\Phi_i,\Phi_j)\Phi_j.\end{equation*}$$&lt;p>&lt;strong>ONLINE STAGE&lt;/strong> (Galerkin projection)&lt;/p>
+&lt;p>We detail now the online stage applied to our model problem.
+During the last step of the offline stage, the reduced basis $(\Phi_i)_{i=1,...,N} \in \mathbf{V}_N \subset \mathbf{V}_{div}=\{v \in \mathbf{V}_h: \ \nabla.v=0 \}$ is generated. To predict the velocity $u$ for a new parameter $\mu=\nu$, a standard method consists in using a Galerkin projection onto this RB.&lt;/p>
+&lt;p>This stage is much faster than the execution of HF codes. The assembling reduced order matrices can be computed offline, and therefore only the new reduced problem with these (already computed) matrices needs to be solved during the online phase.&lt;/p>
+&lt;p>Having reduced bases $(\Phi_i)_{i=1,\dots,N}$ for the velocity and $(\Psi_i)_{i=1,\dots,N}$ for the pressure, we may complete the offline part by assembling the new matrices of our problem:&lt;/p>
+&lt;p>Instead of using $(u,p)$ in our scheme as before&lt;/p>
 $$\begin{equation*}
 \nu (\nabla u, \nabla v) + ((u \cdot \nabla) u,v) - (p, \nabla \cdot v) - (q, \nabla \cdot u) + 10^{-10} (p, q) =0, \textrm{in } \Omega,
-\end{equation*}$$&lt;p> we replace them by $(\overline{u}+ \sum_{j=1}^N \alpha^k_j \Phi_j,\overline{p} + \sum_{j=1}^N \beta^k_j \Psi_j)$ and $(v,q)$ by $(\Phi_i,\Psi_i)$. Thus, we get:&lt;/p>
+\end{equation*}$$&lt;p>we replace them by $(\overline{u}+ \sum_{j=1}^N \alpha^k_j \Phi_j,\overline{p} + \sum_{j=1}^N \beta^k_j \Psi_j)$ and $(v,q)$ by $(\Phi_i,\Psi_i)$. We use the POD on the fluctuations to enhance the role of the snapshot correlation matrix. Thus, we get:&lt;/p>
 $$\begin{align*}
 &amp; \nu (\nabla \overline{u}, \nabla \Phi_i) + \nu ( \sum_{j=1}^N \alpha^k_j \nabla \Phi_j, \nabla \Phi_i)\\
 &amp; \quad \quad \quad + (\overline{u} \cdot \nabla \overline{u},\Phi_i) + (\overline{u} \cdot \sum_{j=1}^N \alpha^k_j \nabla \Phi_j,\Phi_i) + (\sum_{j=1}^N \alpha^{k}_j \Phi_j \cdot \nabla \overline{u},\Phi_i) + (\sum_{r=1}^N \alpha^{k-1}_r \Phi_r \cdot \sum_{j=1}^N \alpha^k_j \nabla \Phi_j,\Phi_i) \\
 &amp; \quad \quad \quad - (\overline{p}, \nabla \cdot \Phi_i) - (\sum_{j=1}^N \beta^k_j \Psi_j, \nabla \cdot \Phi_i)- (\Psi_i, \nabla \cdot \overline{u}) - (\Psi_i, \sum_{j=1}^N \alpha^k_j \nabla \cdot \Phi_j) + 10^{-10} (\overline{p}, \Psi_i) + 10^{-10} (\sum_{j=1}^N \beta^k_j \Psi_j, \Psi_i) =0, \textrm{in } \Omega.
-\end{align*}$$$$\begin{equation*}
+\end{align*}$$&lt;p>Since $\nabla \cdot u^k=0$, the reduced basis functions $(\Phi_i)_{i=1,\dots,N}$ belongs to $V_N \subset V_{div}:=\{v \in V, \nabla \cdot v=0\}$ and $(\Psi_i)_{i=1,\dots,N}$ is of average equal to $0$. Therefore it gives&lt;/p>
+$$\begin{equation*}
 \nu (\nabla \overline{u}, \nabla \Phi_i) + \nu \sum_{j=1}^N \alpha^k_j ( \nabla \Phi_j, \nabla \Phi_i)+(\overline{u} \cdot \nabla \overline{u},\Phi_i) + \sum_{j=1}^N \alpha^k_j (\overline{u} \cdot \nabla \Phi_j,\Phi_i) + \sum_{j=1}^N \alpha^{k}_j ( \Phi_j \cdot \nabla \overline{u},\Phi_i) + \sum_{j=1}^N \sum_{r=1}^N \alpha^k_j \alpha^{k-1}_r (\Phi_r \cdot \nabla \Phi_j,\Phi_i) =0, \textrm{in } \Omega.
-\end{equation*}$$&lt;p>
-We remark that we do not need to generate the reduced basis for the pressure, and that we obtain three kind of terms:&lt;/p>
+\end{equation*}$$&lt;p>We remark that we do not need to generate the reduced basis for the pressure, and that we obtain three kind of terms:&lt;/p>
 &lt;ul>
 &lt;li>the ones that do not depend on the coefficients $\alpha$,&lt;/li>
 &lt;li>the ones that depend on the coefficients $\alpha^k$,&lt;/li>
 &lt;li>and one term that depends on the $\alpha^k$ and on the $\alpha^{k-1}$.&lt;/li>
 &lt;/ul>
+&lt;p>Therefore, we shall regroup these terms such that we get:&lt;/p>
 $$\begin{equation}
 \mathcal{A}_i + \sum_{j=1}^N \mathcal{B}_{ij} \alpha^k_j + \sum_{j=1}^N \sum_{r=1}^N \mathcal{C}_{ijr} \alpha^k_j \alpha^{k-1}_r =0,
-\end{equation}$$$$\begin{equation*}
-\mathcal{A}_i = \underbrace{\nu (\nabla \overline{u}, \nabla \Phi_i)}_{A1} + \underbrace{(\overline{u} \cdot \nabla \overline{u},\Phi_i)}_{A2}, \textrm { and } \mathcal{B}_{ij} = \underbrace{\nu ( \nabla \Phi_j, \nabla \Phi_i)}_{B1} + \underbrace{(\overline{u} \cdot \nabla \Phi_j,\Phi_i)}_{B2} + \underbrace{( \Phi_j \cdot \nabla \overline{u},\Phi_i)}_{B3} \textrm{ and }\mathcal{C}_{ijr} =( \Phi_r \cdot \nabla \Phi_j,\Phi_i).
-\end{equation*}$$$$\begin{equation*}
-M_{ij}=\mathcal{B}_{ij}+\sum_{k=1}^N \mathcal{C}_{ijl} \alpha^{k-1}_l
-\end{equation*}$$$$\begin{equation*}
-b_i=\mathcal{A}_i,
-\end{equation*}$$$$\begin{equation*}
+\end{equation}$$&lt;p>where&lt;/p>
+$$\begin{equation*}
+\mathcal{A}_i = \nu \underbrace{(\nabla \overline{u}, \nabla \Phi_i)}_{A1} + \underbrace{(\overline{u} \cdot \nabla \overline{u},\Phi_i)}_{A2}, \textrm { and } \mathcal{B}_{ij} = \nu \underbrace{ ( \nabla \Phi_j, \nabla \Phi_i)}_{B1} + \underbrace{(\overline{u} \cdot \nabla \Phi_j,\Phi_i)}_{B2} + \underbrace{( \Phi_j \cdot \nabla \overline{u},\Phi_i)}_{B3} \textrm{ and }\mathcal{C}_{ijr} =( \Phi_r \cdot \nabla \Phi_j,\Phi_i).
+\end{equation*}$$&lt;p>We compute offline the matrices $A1, \ A2,\ B1, \ B2, \ B3 \ $ and $\mathcal{C}$.&lt;/p>
+&lt;p>During the online stage, we just set the new parameter of interest $\nu$, and compute $\mathcal{A}$, and $\mathcal{B}$ from the offline computed matrices, and with the notations&lt;/p>
+$$\begin{equation*}
+M_{ij}=\mathcal{B}_{ij}+\sum_{k=1}^N \mathcal{C}_{ijl} \alpha^{k-1}_l \quad \quad \textrm{and} \quad \quad b_i=\mathcal{A}_i,
+\end{equation*}$$&lt;p>the coefficients $(\alpha_{j}^k)_{j=1,...,N}$ at iteration $k$ are obtained by solving the reduced problem:&lt;/p>
+$$\begin{equation*}
 \mathbf{M} \alpha^k=\mathbf{b},
-\end{equation*}$$$$\begin{equation*}
-u_h(\nu)\simeq u_{h,m}+\sum_{j=1}^N \alpha_j \Phi_h^j.
+\end{equation*}$$&lt;p>where $\mathbf{M} \in \mathbb{R}^{N\times N}$ does not depend on $\mathcal{N}$ the degrees of freedom!&lt;/p>
+&lt;p>Finally, we iterate on the residual $\lVert{{\alpha^k}-{\alpha^{k-1}}}\rVert$ until reaching a small treshold in order to obtain ${\alpha}$, and the approximation is given by&lt;/p>
+$$\begin{equation*}
+u_h(\nu)\simeq u_{h,m}+\sum_{j=1}^N \alpha_j \Phi_j.
 \end{equation*}$$&lt;h2 id="references">References&lt;/h2>
 &lt;ul>
 &lt;li>
@@ -199,7 +422,7 @@ u_h(\nu)\simeq u_{h,m}+\sum_{j=1}^N \alpha_j \Phi_h^j.
 &lt;p>
 &lt;/p>
 &lt;/li>
-&lt;/ul></description></item><item><title>POD-Interpolation</title><link>https://example.com/docs/podi/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://example.com/docs/podi/</guid><description>&lt;p>The PODI (POD+Interpolation) method is a non-intrusive version of the Galerkin-POD.&lt;/p>
+&lt;/ul></description></item><item><title>POD-Interpolation</title><link>https://reducedbasis.github.io/docs/podi/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://reducedbasis.github.io/docs/podi/</guid><description>&lt;p>The PODI (POD+Interpolation) method is a non-intrusive version of the Galerkin-POD.&lt;/p>
 &lt;p>The offline part that creates the $N$ reduced basis functions remains the same.&lt;/p>
 &lt;p>Then, a further step is added. It consists in computing the reduced coefficients for all snapshots within a training set of parameters $\mathcal{G}_{Ntrain} \subset \mathcal{G}$.&lt;/p>
 &lt;p>We denote by $\alpha_i(\mu_k),i = 1,...,N, k = 1,...,Ntrain$ these coefficients. We obtain $Ntrain$ pairs $(\mu_k,\alpha (\mu_k))$, where $\alpha(\mu_k) \in \mathbb{R}^N$.
@@ -232,31 +455,82 @@ Thanks to an interpolation/regression, the function that maps the input paramete
 &lt;p>
 &lt;/p>
 &lt;/li>
-&lt;/ul></description></item><item><title>EIM</title><link>https://example.com/docs/eim/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://example.com/docs/eim/</guid><description>&lt;p>The Empirical Interpolation Method (EIM) is used with the POD-Galerkin to obtain an affine decomposition on the parameter.&lt;/p>
+&lt;/ul></description></item><item><title>EIM</title><link>https://reducedbasis.github.io/docs/eim/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://reducedbasis.github.io/docs/eim/</guid><description>&lt;p>The Empirical Interpolation Method (EIM) can be combined with POD-Galerkin to derive an affine parameter decomposition when the PDE depends nonlinearly on the parameters.&lt;/p>
 &lt;p>Indeed, as explained in the Galerkin-POD section (
-), we need an affine decomposition with respects to the parameter, then the parameter-independent terms are computed offline, making the online computation faster.&lt;/p>
-&lt;p>The EIM build a linear combination of fully determined solutions from basis functions $(q_i)_{i=1,...,M}$ depending on some interpolating points (called &amp;ldquo;magic points&amp;rdquo;) and some values $(\alpha_i)_{i=1,...,M}$ relying on certain instances of the parameter $\nu$, selected within the algorithm.
+), an affine decomposition with respect to the parameter is needed in order to assemble, during the offline stage, the parameter-independent matrices involved in the problem, thereby making the online computations more efficient.&lt;/p>
+&lt;p>In the Galerkin-POD model problem, the reduced matrices $A1$ and $B1$ are computed offline, and their dependence on $\mu$ is handled online through scalar multiplication. The stationary Navier–Stokes equations are nonlinear, so a fixed-point iteration is required to solve them, which makes the formulation of the reduced problem less straightforward, but let us focus on $B1$, defined by&lt;/p>
+$$B1_{ij}=(\nabla \Phi_j,\nabla \Phi_i),$$&lt;p>we observe that&lt;/p>
+$$B1=P^T \ B1^{\mathcal{N}} P, $$&lt;p>where ${P}$ is the matrix of the modes $[\Phi_1,\dots,\Phi_N] \in \mathbb{R}^{N\times \mathcal{N}}$, i.e. $(P_{ij})_{j=1,\dots,\mathcal{N}}$ are the discretized coefficients of $\Phi_i$ in $V_h$, $P=(P_{ij}) \in \mathbb{R}^{ \mathcal{N} \times N},$ and $B1^{\mathcal{N}}$ is the corresponding high-fidelity discretized matrix.&lt;/p>
+&lt;p>Thus, $B1^{\mathcal{N}}$ must first be assembled offline, which is only possible if its dependence on the parameter is affine, that is,&lt;/p>
+$$
+\begin{equation}
+B1^{\mathcal{N}}=\sum_q \theta_q(\mu) \ \ B1^{\mathcal{N}}_q,
+\end{equation}
+$$&lt;p>where each matrix $B1^{\mathcal{N}}_q$ is independent of $\mu$.&lt;/p>
+&lt;p>If an affine dependence is not available, the EIM can be employed. It approximates the high-fidelity matrix (or more generally the nonlinear high fidelity part) by a linear combination as in (1). More precisely, the method builds an approximation using basis functions $(q_i)_{i=1,...,M}$ together with interpolating points (called &amp;ldquo;magic points&amp;rdquo;) and some values $(\alpha_i)_{i=1,...,M}$ relying on certain instances of the parameter $\mu$, selected within the algorithm.
 Let us introduce the method with the following example:&lt;/p>
 &lt;p>Consider a function&lt;/p>
-$$ g(x,\nu)= \frac1{\sqrt{(x_1-\nu_1)^2+(y_1-\nu_2)}},$$&lt;p>with $x=(x_1,x_2)$ and $\nu=(\nu_1,\nu_2)$.&lt;/p>
+$$ g(x,\mu)= \frac1{\sqrt{(x_1-\mu_1)^2+(y_1-\mu_2)}},$$&lt;p>with $x=(x_1,x_2)$ and $\mu=(\mu_1,\mu_2)$.&lt;/p>
+&lt;p>We aim to approximate $g$ by an interpolation&lt;/p>
+$$g_M(x;\mu):=\mathcal{I}_M[g](x;\mu)=\sum_{j=1}^M \alpha_j(\mu) q_j(x),$$&lt;p>where $\mathcal{I}_M$ is an interpolation operator, $M$ is the number of selected &amp;ldquo;magic&amp;rdquo; points. Interpolation conditions are imposed at these selected points&lt;/p>
+$$
+\begin{equation}
+\boxed{x_1,\dots,x_M\in\Omega:\quad g(x_n;\mu)=\mathcal{I}_M(g)(x_n;\mu),\quad n=1,\dots,M.}
+\end{equation}
+$$&lt;p>
+$(q_1,\dots,q_M)$ is the set of EIM basis functions, and $\alpha_m(\mu)$ are parameter-dependent coefficients.&lt;/p>
+&lt;p>&lt;strong>Offline&lt;/strong> consists in&lt;/p>
+&lt;ul>
+&lt;li>finding the magic points $x_1,\dots x_M$,&lt;/li>
+&lt;li>generating the basis functions $q_j$ and assembling them into a matrix $\mathbf{Q}_M$,&lt;/li>
+&lt;/ul>
+&lt;p>And then, the &lt;strong>online&lt;/strong> stage for a new parameter value $\mu$ only requires:&lt;/p>
+&lt;ul>
+&lt;li>evaluating $g(x_n;\mu)$ at the $M$ magic points to get $\mathbf{G}(\mu)=(g(x_n,\mu))_{n=1,\dots,M}$&lt;/li>
+&lt;li>solving a small $M\times M$ linear system to get the coefficients $\alpha(\mu)$,&lt;/li>
+&lt;li>forming&lt;/li>
+&lt;/ul>
+$$g_M(x;\mu)=\sum_{j=1}^{M}\alpha_j(\mu)\ q_j(x)$$&lt;p>EIM builds $(q_j,x_j)$ iteratively using a greedy residual criterion.
+We now describe in detail the offline and the online stages.&lt;/p>
 &lt;ul>
 &lt;li>
 &lt;h4 id="offline">&amp;ldquo;OFFLINE&amp;rdquo;&lt;/h4>
-&lt;/li>
+&lt;ul>
+&lt;li>The first chosen parameter $\mu^1$ is the one that maximizes $g$ on norm $\mathcal{L}^{\infty}$ (we want to retrieve most information on $g$ with few points) and the associated magic point $x^1$ is the point that gives the most information on $g(\cdot,\mu^1)$ i.e. which maximizes its modulus. &lt;br>
+Then the first basis function is $q_1(\cdot) = \frac{g(\cdot,\mu^1)}{g(x^1, \mu^1)}$.
+We can then find $\alpha_1$ as the coefficient corresponding to this basis function:&lt;br>
+For each parameter $\mu \in \mathcal{G}$,&lt;br>&lt;br>
+$\quad \quad \quad \quad \boxed{\mathcal{I}_1[g](\cdot;\mu)=\alpha_1(\mu)\,q_1(\cdot)}$&lt;br>&lt;br>
+such that $\mathcal{I}_1[g](x_1;\mu)=g(x_1;\mu)$ from imposed conditions (2).&lt;br>
+Thus, since $q_1(x_1)=1$ from the normalization, we get $\alpha_1(\mu)=g(x_1;\mu),$&lt;/li>
+&lt;li>For $\mathcal{I}_2$, we seek the second magic point.&lt;br>
+We define the residual $r(x;\mu)=g(x;\mu) - \mathcal{I}_1[g](x;\mu)$, and we find $\mu_2$ the parameter that maximizes $\|r(\cdot;\mu)\|_{\mathcal{L}^{\infty}}$.&lt;br>
+Then, $x_2:= \mathrm{arg max}_{x \in \Omega}|r(x;\mu_2)|$.&lt;br>
+The second basis function is $q_2(\cdot) = \frac{r(\cdot,\mu^2)}{r(x^2, \mu^2)}$.&lt;br>&lt;br>&lt;br>
+We now seek $\alpha_2$:&lt;br>
+For each parameter $\mu \in \mathcal{G}$, we have &lt;br>&lt;br>
+$\quad \quad \quad \boxed{\mathcal{I}_2[g](\cdot;\mu)=\alpha_1(\mu)\,q_1(\cdot)+\alpha_2(\mu)\,q_2(\cdot)}$&lt;br>&lt;br>
+such that $\mathcal{I}_2[g](x_i;\mu)=g(x_i;\mu), \quad i=1,2$ from (2).
+Thus,&lt;/li>
 &lt;/ul>
-&lt;p>The first chosen parameter $\nu^1$ is the one that maximizes $g$ on norm $\mathcal{L}^{\infty}$ (we want to retrieve most information on $g$ with few points) and the associated magic point $x^1$ is the point that gives the most information on $g(\cdot,\nu^1)$ i.e. which maximizes its modulus.&lt;/p>
-&lt;p>Then the first basis function is $q_1(\cdot) = \frac{g(\cdot,\nu^1)}{g(x^1, \nu^1)}$. &lt;br>
-We can then find $\alpha_1$ as the coefficient corresponding to this basis function:&lt;/p>
-&lt;p>We compute for each training parameters $\nu \in \mathcal{G}$ the real $G$ such that $G=g(x^1,\nu)$ and then we solve the problem $Q \alpha^1(\nu)=G$ where $Q$ at this initialization step is just $q_1(x^1)$.&lt;/p>
-&lt;p>Then, we find recursively the $M$ basis functions with the following interpolation problem&lt;/p>
+$$
+\begin{aligned}
+\alpha_1(\mu)\,q_1(x_1)+\alpha_2(\mu)\,q_2(x_1) &amp;= g(x_1;\mu),\\
+\alpha_1(\mu)\,q_1(x_2)+\alpha_2(\mu)\,q_2(x_2) &amp;= g(x_2;\mu).
+\end{aligned}
+$$&lt;p>where $q_2(x_1)=0,\quad q_2(x_2)=1.$ Thus,&lt;/p>
+$$\alpha_1(\mu)=A(x_1;\mu), \textrm{ and }\alpha_2(\mu) =A(x_2;\mu)-A(x_1;\mu)\,q_1(x_2).$$&lt;/li>
+&lt;/ul>
+&lt;p>And so on &amp;hellip;&lt;/p>
+&lt;p>We find recursively the $M$ magic points, basis functions and coefficients with the following interpolation problem&lt;/p>
 $$ \forall 1 \leq i \leq M-1,\ \mathcal{I}_{M-1}[g](x^i)= g(x^i),$$$$\mathcal{I}_{M-1}[g]=\sum_{j=1}^{M-1} \alpha_j^{M-1} q_j.$$&lt;ul>
 &lt;li>
 &lt;h4 id="-online-">&amp;quot; ONLINE &amp;quot;&lt;/h4>
 &lt;/li>
 &lt;/ul>
-&lt;p>Now we are interested by a new parameter $\nu^{target}$.
-To obtain the linear decomposition, we solve a reduced problem from the previously computed basis functions and with the magic points (see details in the Python notebook).&lt;/p>
-$$ g^M(x,\nu^{target})=\sum_{i=1}^M \alpha(\nu^{target}) q(x). $$&lt;p>There exists a generalized form of this method (GEIM) and a discrete version named DEIM. The GEIM replaces the $M$ pointwise evaluations used by the EIM by general measures. In the presence of measurement noise, a stabilization of the method can be employed.&lt;/p>
+&lt;p>Now we are interested by a new parameter $\mu^{target}$.
+To obtain the linear decomposition, we solve a reduced problem from the previously computed basis functions and with the magic points (see also details in the Python notebook).&lt;/p>
+$$ g^M(x,\mu^{target})=\sum_{i=1}^M \alpha(\mu^{target}) q(x). $$&lt;p>There exists a generalized form of this method (GEIM) and a discrete version named DEIM. The GEIM replaces the $M$ pointwise evaluations used by the EIM by general measures. In the presence of measurement noise, a stabilization of the method can be employed.&lt;/p>
 &lt;h2 id="codes">Codes:&lt;/h2>
 &lt;p>
 &lt;/p>
@@ -267,8 +541,43 @@ $$ g^M(x,\nu^{target})=\sum_{i=1}^M \alpha(\nu^{target}) q(x). $$&lt;p>There exi
 &lt;h2 id="references">References&lt;/h2>
 &lt;ul>
 &lt;li>
+&lt;p>
+&lt;/p>
 &lt;/li>
-&lt;/ul></description></item><item><title>NIRB 2-grid</title><link>https://example.com/docs/nirb-2grid/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://example.com/docs/nirb-2grid/</guid><description>&lt;h4 id="description">Description&lt;/h4>
+&lt;li>
+&lt;p>
+&lt;/p>
+&lt;/li>
+&lt;/ul></description></item><item><title>GEIM</title><link>https://reducedbasis.github.io/docs/geim/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://reducedbasis.github.io/docs/geim/</guid><description>&lt;p>Prerequisite:
+&lt;/p>
+&lt;p>The Generalized Empirical Interpolation Method (GEIM) extends the EIM by replacing the selection of magic points $(x_n)_{n=1,\dots,M}$ with the choice of linear functionals $(\sigma_n)_{n=1,\dots,M}.$&lt;/p>
+&lt;p>This makes it possible to use locally weighted averages over the magic points like sensor functions.&lt;/p>
+&lt;p>Of course, one can see the EIM as a particular case of GEIM where the functionnals $\sigma_n$ are Dirac measures.
+The interpolation matrix $Q$ is defined by $Q_{ij}=\sigma_i(q_j)=q_j(x_i)$ and the right hand side $G$ is given by $G_i(\mu)=\sigma_i(g(\cdot;\mu))=g(x_i;\mu)$.&lt;/p>
+&lt;p>In GEIM, the approximation stays the same $g_M(x;\mu)= \sum_{j=1}^M \ \alpha_j(\mu) q_j(x),$ but the interpolation conditions that are imposed become&lt;/p>
+$$
+\begin{equation}
+\boxed{x_1,\dots,x_M\in\Omega:\quad \sigma_n(g(\cdot;\mu)) = \sigma_n(\mathcal{I}_M[g](\cdot;\mu)),\quad n=1,\dots,M.}
+\end{equation}
+$$&lt;p>The functionals $(\sigma_n)_{n=1,\dots,M}$ can be any linear functionals, for instance gaussian sensors&lt;/p>
+$$\sigma_n(v)=\int_{\Omega} l_n(x) \ v(x) \ dx,$$&lt;p>with $l_n(x)=C_n \mathrm{exp} \left( -\frac{\|x-x_n\|^2}{2r_w^2}\right).$&lt;/p>
+&lt;p>The interpolation matrix $Q$ is defined by $Q_{ij}=\sigma_i(q_j)$ and the right hand side $G$ is given by $G_i(\mu)=\sigma_i(g(\cdot;\mu))$. Then we solve $Q \alpha(\mu) = G(\mu)$.&lt;/p>
+&lt;p>In the notebook we use P0 elements, and in that case $g_h$ is constant on each element. Thus, $\sigma_n(g_h)=\sum_K g_K \int_K l_n(x) \ dx$ and we can approximate $\int_K l_n(x) \ dx$ by $|K| l_n(x_K)$.
+The continuous sensor becomes a discretized vector of weights, with $w_K^{(n)}=|K| l_n(x_K)$ and $\sigma_n(g_h)\simeq \sum_K w_K^{(n)} g_K$.&lt;/p>
+&lt;h2 id="codes">Codes:&lt;/h2>
+&lt;p>
+&lt;/p>
+&lt;h2 id="references">References&lt;/h2>
+&lt;ul>
+&lt;li>
+&lt;p>
+&lt;/p>
+&lt;/li>
+&lt;li>
+&lt;p>
+&lt;/p>
+&lt;/li>
+&lt;/ul></description></item><item><title>NIRB 2-grid</title><link>https://reducedbasis.github.io/docs/nirb2grid/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://reducedbasis.github.io/docs/nirb2grid/</guid><description>&lt;h4 id="description">Description&lt;/h4>
 &lt;p>Offline-Online Decomposition:&lt;/p>
 &lt;ul>
 &lt;li>
@@ -281,8 +590,9 @@ $$ g^M(x,\nu^{target})=\sum_{i=1}^M \alpha(\nu^{target}) q(x). $$&lt;p>There exi
 &lt;p>A user-friendly reduced basis method to reduce computational cost of CFD simulations.&lt;/p>
 &lt;/li>
 &lt;/ul>
-$$ u_{new}=\underset{i=1}{\overset{N}{\sum}} (u_H(\mu), \Phi_i)\Phi_i(x),$$&lt;p>
-where $(\cdot,\cdot)$ is the $L^2$ inner product, $(\Phi_i)_{i=1}^N$ corresponds to our reduced basis computed on the fine mesh, and $u_H(\mu)$ to a coarser solution generated from a new parameter of interest.&lt;/p>
+&lt;p>As is well documented in the literature, the online implementation of the standard RB method (a Galerkin approach within the reduced basis space) requires to modify the original CFD calculation code, which for a commercial one may be problematic even impossible. For this reason, more methods that are called &amp;ldquo;non-intrusive&amp;rdquo; are developed and studied than before. The NIRB 2-grid method is an alternative non-intrusive reduced basis approach (NIRB) based on a two-grid finite element discretization. Here also the process is two stages: offline, the construction of the reduced basis is performed on a fine mesh; online a new configuration is simulated using a coarse mesh. While such a coarse solution, can be computed quickly enough to be used in a rapid decision process, it is generally not accurate enough for practical use. In order to retrieve accuracy, we first project every such coarse solution into the reduced space, and then further improve them via a rectification technique.
+Instead of the usual fine coefficients, we use coarse coefficients:&lt;/p>
+$$ u_{new}=\underset{i=1}{\overset{N}{\sum}} (u_H(\mu), \Phi_i)\Phi_i(x),$$&lt;p>where $(\cdot,\cdot)$ is the $L^2$ inner product, $(\Phi_i)_{i=1}^N$ corresponds to our reduced basis computed on the fine mesh, and $u_H(\mu)$ to a coarser solution generated from a new parameter of interest.&lt;/p>
 &lt;h3 id="offline">Offline&lt;/h3>
 &lt;p>A Greedy or POD procedure;&lt;/p>
 &lt;h3 id="online">Online&lt;/h3>
@@ -356,7 +666,7 @@ Ru_{Hh}^N(\mu)=\overset{N}{\underset{i,j=1}{\sum}}\ R_{ij}\ \alpha_j^H(\mu)\ \Ph
 &lt;p>
 &lt;/p>
 &lt;/li>
-&lt;/ul></description></item><item><title>PBDW</title><link>https://example.com/docs/pbdw/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://example.com/docs/pbdw/</guid><description>&lt;p>Let us present one method that combines model order reduction and a data assimilation problem: the Parametrized-Background Data-Weak method (PBDW).
+&lt;/ul></description></item><item><title>PBDW</title><link>https://reducedbasis.github.io/docs/pbdw/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://reducedbasis.github.io/docs/pbdw/</guid><description>&lt;p>Let us present one method that combines model order reduction and a data assimilation problem: the Parametrized-Background Data-Weak method (PBDW).
 We aim to approximate the true physical state $u_{true}$ by $u^{bk}+\eta$ where $\eta$ is an update correction of unmodeled physics, or unanticipated and non-parametric uncertainty (constructed from several observations), and $u^{bk}$ is an approximation obtained from a best-knowledge model.&lt;/p>
 &lt;h2 id="offline">Offline&lt;/h2>
 &lt;ul>
@@ -403,7 +713,8 @@ it follows that, for any $q \in \mathcal{U}_M$, $(u_{true}(\mu^{true}),q)=(u_{tr
 &lt;p>We can now proceed with the PBDW estimation statement:&lt;/p>
 &lt;p>given a parameter $\mu^{true} \in \mathcal{P}^{bk}$, find $(u^*_{N,M}(\mu^{true}) \in \mathcal{U},z^*_{N,M}(\mu^{true}) \in \mathcal{Z}_N, \eta^*_{N,M}(\mu^{true}) \in \mathcal{U}_M)$ such that&lt;/p>
 $$\begin{equation}(u^*_{N,M}(\mu^{true}) ,z^*_{N,M}(\mu^{true}) , \eta^*_{N,M}(\mu^{true})) =\underset{\eta_{M,N} \in \mathcal{U}}{\underset{z_{N,M}\in \mathcal{Z}_N}{\underset{u_{N,M} \in \mathcal{U}}{\textrm{arginf}}}} \ \lVert \eta_{N,M} \rVert^2
-\end{equation}$$$$ \begin{align}
+\end{equation}$$&lt;p>subject to&lt;/p>
+$$ \begin{align}
 &amp;(u_{N,M},v)=(\eta_{N,M},v)+(z_{N,M},v), \ \forall v\in \mathcal{U},\\
 &amp; (u_{N,M},\Phi)=(u_{true}(\mu^{true}),\Phi), \ \forall \Phi \in \mathcal{U}_M.
 \end{align}
